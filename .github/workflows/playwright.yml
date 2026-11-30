@@ -48,6 +48,13 @@ jobs:
         if: matrix.shard == 1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Create normalized run context
+        run: |
+          mkdir -p .qa-artifacts/evidence
+          node -e 'const fs=require("fs"); fs.writeFileSync(".qa-artifacts/evidence/run-context.json", JSON.stringify({schema_version:"1.0", orchestration_id:process.env.ORCHESTRATION_ID||null, framework:"playwright", browser:"chromium", os:process.env.RUNNER_OS, commit:process.env.GITHUB_SHA, test_command:"npx playwright test --shard=${process.env.SHARD}/4", evidence_root:".qa-artifacts/evidence"}, null, 2)+"\\n")'
+        env:
+          ORCHESTRATION_ID: ${{ inputs.orchestration_id }}
+          SHARD: ${{ matrix.shard }}
       - name: Execute Playwright UI (shard ${{ matrix.shard }}/4)
         env:
           PLAYWRIGHT_AGENT_MODE: ${{ inputs.agent_mode || 'cli' }}
@@ -56,6 +63,13 @@ jobs:
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
         run: npx playwright test --shard=${{ matrix.shard }}/4
+      - name: Write normalized failure summary
+        if: always()
+        run: |
+          node -e 'const fs=require("fs"); fs.mkdirSync(".qa-artifacts/evidence", {recursive:true}); fs.writeFileSync(".qa-artifacts/evidence/failure-summary.json", JSON.stringify({schema_version:"1.0", framework:"playwright", shard:process.env.SHARD, status:process.env.JOB_STATUS, evidence:{root:".qa-artifacts/evidence", trace:".qa-artifacts", report:"reports/results.xml"}}, null, 2)+"\\n")'
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SHARD: ${{ matrix.shard }}
       - name: Upload blob report
         if: always()
         uses: actions/upload-artifact@v4
