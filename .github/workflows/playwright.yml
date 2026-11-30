@@ -47,7 +47,7 @@ jobs:
         run: npm run format:check
         if: matrix.shard == 1
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox
       - name: Create normalized run context
         run: |
           mkdir -p .qa-artifacts/evidence
@@ -63,6 +63,16 @@ jobs:
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
         run: npx playwright test --shard=${{ matrix.shard }}/4
+      - name: Verify failure in Firefox
+        if: failure()
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_AGENT_MODE: cli
+          RUN_LIVE_DEMO: "true"
+          DEMO_BASE_URL: http://127.0.0.1:3000
+          DEMO_USER: ${{ vars.DEMO_USER }}
+          DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
+        run: npx playwright test --project=firefox --shard=${{ matrix.shard }}/4
       - name: Write normalized failure summary
         if: always()
         run: |
