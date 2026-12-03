@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "investigation_id": "FLAKY-EXAMPLE-001",
+  "status": "awaiting_approval",
+  "trigger": "ci_retry_pass",
+  "owner": "flaky-test-analyzer",
+  "revision": "example-revision",
+  "test": {
+    "title": "shows saved appointment",
+    "file": "tests/appointments.spec.ts",
+    "functionality": "Appointment list"
+  },
+  "severity": {
+    "level": "medium",
+    "rationale": "Illustrative repeated CI disruption."
+  },
+  "confidence": {
+    "level": "medium",
+    "rationale": "Illustrative trace shows assertion before asynchronous update; other causes not excluded."
+  },
+  "history": {
+    "before": {
+      "window": "Illustrative CI sample",
+      "conditions": "Chromium, 4 workers",
+      "initial_attempts": 40,
+      "initial_failures": 4,
+      "retry_attempts": 4,
+      "retry_passes": 4,
+      "logical_executions": 40,
+      "final_failures": 0,
+      "initial_failure_rate": 0.1,
+      "final_failure_rate": 0.0
+    },
+    "after": {
+      "window": null,
+      "conditions": null,
+      "initial_attempts": null,
+      "initial_failures": null,
+      "retry_attempts": null,
+      "retry_passes": null,
+      "logical_executions": null,
+      "final_failures": null,
+      "initial_failure_rate": null,
+      "final_failure_rate": null
+    },
+    "comparability_notes": "Illustrative only; no post-fix executions."
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "trace",
+      "reference": "example/trace.zip",
+      "observation": "Hypothetical assertion occurred before the UI update."
+    }
+  ],
+  "missing_evidence": [
+    "Actual CI artifacts and controlled reproduction."
+  ],
+  "reproduction": [],
+  "root_cause": {
+    "category": "timing",
+    "summary": "Suspected asynchronous UI update; not confirmed.",
+    "hypotheses": [
+      {
+        "rank": 1,
+        "summary": "Assertion occurs before UI update.",
+        "confidence": "medium",
+        "evidence_ids": [
+          "E1"
+        ]
+      }
+    ]
+  },
+  "proposal": {
+    "summary": "Use a condition-based assertion for the expected appointment.",
+    "rationale": "Preserve the expected outcome while allowing the UI to settle.",
+    "files": [
+      "tests/appointments.spec.ts"
+    ],
+    "risk": "May conceal a genuine latency issue if an inappropriate timeout is introduced.",
+    "validation_plan": "20 isolated runs with no retries, full suite, relevant projects, parallel checks, regression review and CI confirmation.",
+    "code_review": "Illustrative proposal; review pending."
+  },
+  "approval": {
+    "status": "pending",
+    "approver": null,
+    "reference": null,
+    "timestamp": null,
+    "scope": []
+  },
+  "validation": {
+    "isolated_execution_count": null,
+    "isolated_failure_count": null,
+    "checks": {
+      "isolated_runs": {
+        "status": "not_run",
+        "detail": "No approved fix; not executed.",
+        "evidence_ids": []
+      },
+      "full_suite": {
+        "status": "not_run",
+        "detail": "No approved fix; not executed.",
+        "evidence_ids": []
+      },
+      "browsers_environments": {
+        "status": "not_run",
+        "detail": "No approved fix; not executed.",
+        "evidence_ids": []
+      },
+      "parallel_execution": {
+        "status": "not_run",
+        "detail": "No approved fix; not executed.",
+        "evidence_ids": []
+      },
+      "assertions_preserved": {
+        "status": "not_run",
+        "detail": "No approved fix; not executed.",
+        "evidence_ids": []
+      },
+      "regressions": {
+        "status": "not_run",
+        "detail": "No approved fix; not executed.",
+        "evidence_ids": []
+      },
+      "ci_confirmation": {
+        "status": "not_run",
+        "detail": "No approved fix; not executed.",
+        "evidence_ids": []
+      }
+    }
+  },
+  "audit_trail": [
+    {
+      "timestamp": "2026-01-01T00:00:00Z",
+      "actor": "example-analyzer",
+      "action": "Prepare illustrative proposal",
+      "outcome": "No repository changes made."
+    }
+  ],
+  "next_action": "Obtain real evidence, code review and explicit human approval before editing."
+}
