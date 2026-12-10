@@ -13,7 +13,7 @@ npx playwright test --update-snapshots
 Re-generate only the visual regression suite:
 
 ```bash
-npx playwright test tests/visual-regression.spec.ts --update-snapshots
+npx playwright test tests/visual-regression.playwright.ts --update-snapshots
 ```
 
 ## CI behaviour
