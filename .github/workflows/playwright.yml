@@ -31,6 +31,10 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+    env:
+      HOME: /root
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -57,8 +61,6 @@ jobs:
       - name: Check requirement traceability
         run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --output .qa-artifacts/evidence/coverage-report.json
         if: matrix.shard == 1
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium firefox
       - name: Create normalized run context
         run: |
           mkdir -p .qa-artifacts/evidence
@@ -82,7 +84,7 @@ jobs:
         run: npx playwright test tests/visual-regression.spec.ts
       - name: Upload visual baselines
         if: always() && matrix.shard == 1 && inputs.update_visual_baselines == true
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: visual-baselines-${{ github.run_id }}
           path: visual-baselines/
@@ -105,14 +107,14 @@ jobs:
           SHARD: ${{ matrix.shard }}
       - name: Upload blob report
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: blob-report-shard-${{ matrix.shard }}-${{ github.run_id }}
           path: blob-report/
           if-no-files-found: warn
       - name: Upload test artifacts
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: test-artifacts-shard-${{ matrix.shard }}-${{ github.run_id }}
           path: |
@@ -151,7 +153,7 @@ jobs:
           npx playwright merge-reports --reporter html all-blobs
           if [ -d playwright-report ]; then cp -R playwright-report/. reports/html/; fi
       - name: Upload merged report
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: qa-playwright-merged-${{ github.run_id }}
           path: reports/html
@@ -172,7 +174,7 @@ jobs:
           test -f visual-baselines/visual-regression.spec.ts-snapshots/home-firefox-linux.png
           test -f visual-baselines/visual-regression.spec.ts-snapshots/login-firefox-linux.png
       - name: Publish baselines for final review
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: reviewed-visual-baselines-${{ github.run_id }}
           path: visual-baselines/visual-regression.spec.ts-snapshots/
