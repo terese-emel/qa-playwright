@@ -31,6 +31,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -57,8 +59,6 @@ jobs:
       - name: Check requirement traceability
         run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --output .qa-artifacts/evidence/coverage-report.json
         if: matrix.shard == 1
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium firefox
       - name: Create normalized run context
         run: |
           mkdir -p .qa-artifacts/evidence
