@@ -57,9 +57,11 @@ For a quick review, start with `tests/grocery-compare.spec.ts` and `pages/Grocer
 
 ## Automatic checks
 
-GitHub Actions runs linting, formatting, browser tests, requirement checks, and test-data safety checks for pull requests. The [Actions history](https://github.com/terese-emel/qa-playwright/actions) contains results and saved evidence.
+GitHub Actions runs linting, formatting, browser tests, visual regression, requirement checks, and test-data safety checks for pull requests. The [Actions history](https://github.com/terese-emel/qa-playwright/actions) contains results and saved evidence.
 
-The workflow runs the complete suite in one job, merges its Playwright blob report, and uploads failure evidence. It does not expose credentials in the repository: optional demo values are read from GitHub Actions variables and local environment variables.
+The workflow runs the complete suite in one job, runs the visual gate against committed baselines, merges its Playwright blob report, and uploads failure evidence. The optional Sauce Demo journey runs only when both `DEMO_USER` and `DEMO_PASSWORD` are configured as GitHub Actions variables; otherwise the synthetic default suite remains runnable.
+
+To create or review baselines, manually run the workflow with `update_visual_baselines` enabled, inspect the uploaded PNG artifact, and commit approved images under `visual-baselines/`.
 
 The separate [`qa-orchestrator`](https://github.com/terese-emel/qa-orchestrator) project can start this workflow together with the other test projects. This project can also run by itself.
 
