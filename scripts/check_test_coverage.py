@@ -37,11 +37,12 @@ def check(data):
         issues.append("No requirements provided; coverage cannot be calculated")
     if missing_required:
         issues.append("Required requirements without tests: " + ", ".join(missing_required))
-    return {"metric": "requirement_traceability_coverage", "coverage_percent": percent,
+    return {"metric": "requirement_traceability_coverage", "coverage_type": "declared_links",
+            "execution_verified": False, "coverage_percent": percent,
             "requirements_total": len(known), "requirements_covered": len(covered),
             "test_cases_total": len(cases), "uncovered_requirements": uncovered,
             "issues": issues, "passed": not issues,
-            "note": "Coverage is based on declared test-case links, not verified execution or code coverage."}
+            "note": "This checker validates declared links only. It does not verify that test cases exist, ran, or passed; use Playwright results for execution evidence."}
 
 
 def main():

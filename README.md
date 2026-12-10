@@ -1,10 +1,12 @@
-# Playwright browser checks
+# QA Playwright browser checks
 
 [![CI](https://github.com/terese-emel/qa-playwright/actions/workflows/playwright.yml/badge.svg)](https://github.com/terese-emel/qa-playwright/actions/workflows/playwright.yml)
 
 This project checks websites in a real browser with Playwright. It can open pages, click buttons, fill in forms, and confirm what a user sees.
 
-The examples use a small grocery-price page and a local copy of the Sauce Demo sample shop. They use made-up test data and do not need a customer account.
+It is the repository to open first for this portfolio: the examples show Playwright UI automation, Page Object Model structure, isolated synthetic data, and CI evidence in one small project.
+
+The examples use a small grocery-price page and, optionally, a local copy of the Sauce Demo sample shop. The default tests use synthetic in-memory pages and do not need a running application or customer account.
 
 ## Run it
 
@@ -17,6 +19,15 @@ npm run lint
 npm run format:check
 npm run test:playwright
 ```
+
+The default suite is self-contained. To run the optional Sauce Demo journey locally, start the pinned demo application in one terminal, then provide the demo credentials through environment variables in another:
+
+```bash
+bash scripts/start-demo-app.sh
+DEMO_USER="..." DEMO_PASSWORD="..." npm run test:live-demo
+```
+
+The live-demo check is opt-in and is not required for the default suite. Never commit credentials; use the values supplied by the demo environment.
 
 ## What is checked
 
@@ -42,12 +53,25 @@ docs/                  Design notes and best practices
 
 Tests describe the user journey. Reusable page details stay in `pages/`, so a changed button or label can usually be fixed in one place.
 
+For a quick review, start with `tests/grocery-compare.spec.ts` and `pages/GroceryComparePage.ts`. Then open `tests/saucedemo.demo.spec.ts` to see the opt-in end-to-end journey and `playwright.config.ts` to see browser projects, retries, reporters, traces, and screenshots.
+
 ## Automatic checks
 
-GitHub Actions runs linting, formatting, browser tests, visual checks, requirement checks, and test-data safety checks for pull requests. The [Actions history](https://github.com/terese-emel/qa-playwright/actions) contains results and saved evidence.
+GitHub Actions runs linting, formatting, browser tests, requirement checks, and test-data safety checks for pull requests. Visual regression is currently an explicit opt-in check; it becomes a gate after baseline PNGs are committed under `visual-baselines/`. The [Actions history](https://github.com/terese-emel/qa-playwright/actions) contains results and saved evidence.
+
+The workflow runs four shards, merges their Playwright blob reports, and uploads failure evidence. It does not expose credentials in the repository: optional demo values are read from GitHub Actions variables and local environment variables.
 
 The separate [`qa-orchestrator`](https://github.com/terese-emel/qa-orchestrator) project can start this workflow together with the other test projects. This project can also run by itself.
 
 ## Safety rules
 
 Only made-up data belongs here. Do not add real personal information, production records, passwords, tokens, or unredacted screenshots. See [`AGENTS.md`](AGENTS.md) and [`docs/test-architecture.md`](docs/test-architecture.md) for the team rules.
+
+Before requesting review, run the repository checks as well as the suite:
+
+```bash
+python3 scripts/validate_test_data.py --root .
+python3 scripts/check_test_coverage.py
+```
+
+These checks validate the synthetic-data policy and declared requirement traceability; they are not substitutes for actual test execution.
