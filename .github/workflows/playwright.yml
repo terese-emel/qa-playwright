@@ -15,6 +15,11 @@ on:
         options:
           - cli
           - mcp
+      update_visual_baselines:
+        description: Regenerate visual baselines and upload them for review
+        required: false
+        default: false
+        type: boolean
   pull_request:
   push:
     branches: [master]
@@ -69,6 +74,19 @@ jobs:
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
         run: npx playwright test
+      - name: Generate visual baselines for review
+        if: inputs.update_visual_baselines == true
+        run: npx playwright test tests/visual-regression.spec.ts --update-snapshots
+      - name: Run visual regression gate
+        if: inputs.update_visual_baselines != true
+        run: npx playwright test tests/visual-regression.spec.ts
+      - name: Upload visual baselines
+        if: always() && inputs.update_visual_baselines == true
+        uses: actions/upload-artifact@v5
+        with:
+          name: visual-baselines-${{ github.run_id }}
+          path: visual-baselines/
+          if-no-files-found: error
       - name: Verify executed requirement traceability
         if: always()
         run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --junit reports/results.xml --output .qa-artifacts/evidence/execution-coverage-report.json
