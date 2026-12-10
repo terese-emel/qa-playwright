@@ -53,9 +53,9 @@ def check(data, junit_path=None):
                 root = ET.parse(report).getroot()
                 for junit_case in root.iter("testcase"):
                     name = (junit_case.get("name") or "").strip()
-                    test_id = name.split(maxsplit=1)[0] if name else ""
-                    if test_id:
-                        observed[test_id] = junit_case
+                    for test_id in (case.get("id", "") for case in cases):
+                        if test_id and test_id in name.split():
+                            observed[test_id] = junit_case
             missing_execution = [case.get("id", "?") for case in cases if case.get("id", "") not in observed]
             required_ids = {case.get("id", "") for case in cases}
             unsuccessful = [
