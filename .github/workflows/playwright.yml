@@ -46,6 +46,12 @@ jobs:
       - name: Check formatting
         run: npm run format:check
         if: matrix.shard == 1
+      - name: Validate synthetic test data
+        run: python3 scripts/validate_test_data.py --root .
+        if: matrix.shard == 1
+      - name: Check requirement traceability
+        run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --output .qa-artifacts/evidence/coverage-report.json
+        if: matrix.shard == 1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium firefox
       - name: Create normalized run context
