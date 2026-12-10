@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -57,28 +57,30 @@ jobs:
       - name: Create normalized run context
         run: |
           mkdir -p .qa-artifacts/evidence
-          node -e 'const fs=require("fs"); fs.writeFileSync(".qa-artifacts/evidence/run-context.json", JSON.stringify({schema_version:"1.0", orchestration_id:process.env.ORCHESTRATION_ID||null, framework:"playwright", browser:"chromium", os:process.env.RUNNER_OS, commit:process.env.GITHUB_SHA, test_command:"npx playwright test --shard=${process.env.SHARD}/4", evidence_root:".qa-artifacts/evidence"}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync(".qa-artifacts/evidence/run-context.json", JSON.stringify({schema_version:"1.0", orchestration_id:process.env.ORCHESTRATION_ID||null, framework:"playwright", browser:"chromium", os:process.env.RUNNER_OS, commit:process.env.GITHUB_SHA, test_command:"npx playwright test", evidence_root:".qa-artifacts/evidence"}, null, 2)+"\\n")'
         env:
           ORCHESTRATION_ID: ${{ inputs.orchestration_id }}
           SHARD: ${{ matrix.shard }}
-      - name: Execute Playwright UI (shard ${{ matrix.shard }}/4)
+      - name: Execute Playwright UI
         env:
           PLAYWRIGHT_AGENT_MODE: ${{ inputs.agent_mode || 'cli' }}
           RUN_LIVE_DEMO: "true"
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
-        run: npx playwright test --shard=${{ matrix.shard }}/4
+        run: npx playwright test
+      - name: Verify executed requirement traceability
+        if: always()
+        run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --junit reports/results.xml --output .qa-artifacts/evidence/execution-coverage-report.json
       - name: Verify failure in Firefox
         if: failure()
-        continue-on-error: true
         env:
           PLAYWRIGHT_AGENT_MODE: cli
           RUN_LIVE_DEMO: "true"
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
-        run: npx playwright test --project=firefox --shard=${{ matrix.shard }}/4
+        run: npx playwright test --project=firefox
       - name: Write normalized failure summary
         if: always()
         run: |

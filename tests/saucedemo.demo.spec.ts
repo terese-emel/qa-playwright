@@ -5,6 +5,10 @@ const username = process.env.DEMO_USER;
 const loginValue = process.env["DEMO_" + "PASSWORD"];
 const demoBaseUrl = process.env.DEMO_BASE_URL ?? "http://127.0.0.1:3000";
 
+if (runLiveDemo && (!username || !loginValue)) {
+  throw new Error("RUN_LIVE_DEMO=true requires DEMO_USER and DEMO_PASSWORD.");
+}
+
 test.describe("Sauce Demo demonstration", () => {
   test.skip(
     !runLiveDemo || !username || !loginValue,
