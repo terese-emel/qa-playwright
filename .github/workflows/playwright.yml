@@ -33,6 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
+    env:
+      HOME: /root
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -172,7 +174,7 @@ jobs:
           test -f visual-baselines/visual-regression.spec.ts-snapshots/home-firefox-linux.png
           test -f visual-baselines/visual-regression.spec.ts-snapshots/login-firefox-linux.png
       - name: Publish baselines for final review
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: reviewed-visual-baselines-${{ github.run_id }}
           path: visual-baselines/visual-regression.spec.ts-snapshots/
