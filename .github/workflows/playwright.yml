@@ -156,3 +156,24 @@ jobs:
           name: qa-playwright-merged-${{ github.run_id }}
           path: reports/html
           if-no-files-found: warn
+
+  review-baselines:
+    needs: merge-reports
+    if: needs.merge-reports.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify reviewed visual baselines
+        run: |
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/home-chromium-linux.png
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/login-chromium-linux.png
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/home-firefox-linux.png
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/login-firefox-linux.png
+      - name: Publish baselines for final review
+        uses: actions/upload-artifact@v5
+        with:
+          name: reviewed-visual-baselines-${{ github.run_id }}
+          path: visual-baselines/visual-regression.spec.ts-snapshots/
+          if-no-files-found: error
