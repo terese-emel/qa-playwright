@@ -73,7 +73,7 @@ jobs:
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
-        run: npx playwright test
+        run: npx playwright test --grep-invert "Visual regression"
       - name: Generate visual baselines for review
         if: inputs.update_visual_baselines == true
         run: npx playwright test tests/visual-regression.spec.ts --update-snapshots

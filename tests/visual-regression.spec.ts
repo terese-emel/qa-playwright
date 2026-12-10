@@ -9,7 +9,7 @@ test.describe("Visual regression", () => {
   });
 
   test("login page matches baseline", async ({ page }) => {
-    await page.goto(`${baseURL}/login`);
+    await page.goto(baseURL);
     await page.waitForSelector("form", { state: "visible" });
     await expect(page).toHaveScreenshot("login.png");
   });
