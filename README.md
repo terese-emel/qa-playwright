@@ -6,6 +6,10 @@ This project checks websites in a real browser with Playwright. It can open page
 
 It is the repository to open first for this portfolio: the examples show Playwright UI automation, Page Object Model structure, isolated synthetic data, and CI evidence in one small project.
 
+## Architecture
+
+Project knowledge and test conventions guide the suite, while CI runs framework-owned tests in parallel and aggregates normalized execution evidence for the coordinator. Visual baselines, synthetic data, and traceability checks are treated as reviewable quality gates.
+
 The examples use a small grocery-price page and, optionally, a local copy of the Sauce Demo sample shop. The default tests use synthetic in-memory pages and do not need a running application or customer account.
 
 ## Run it
