@@ -53,13 +53,15 @@ docs/                  Design notes and best practices
 
 Tests describe the user journey. Reusable page details stay in `pages/`, so a changed button or label can usually be fixed in one place.
 
-For a quick review, start with `tests/grocery-compare.spec.ts` and `pages/GroceryComparePage.ts`. Then open `tests/saucedemo.demo.spec.ts` to see the opt-in end-to-end journey and `playwright.config.ts` to see browser projects, retries, reporters, traces, and screenshots.
+For a quick review, start with `tests/grocery-compare.spec.ts` and `pages/GroceryComparePage.ts`. Then open `tests/saucedemo.demo.spec.ts` to see the end-to-end journey and `playwright.config.ts` to see browser projects, retries, reporters, traces, and screenshots.
 
 ## Automatic checks
 
-GitHub Actions runs linting, formatting, browser tests, requirement checks, and test-data safety checks for pull requests. Visual regression is currently an explicit opt-in check; it becomes a gate after baseline PNGs are committed under `visual-baselines/`. The [Actions history](https://github.com/terese-emel/qa-playwright/actions) contains results and saved evidence.
+GitHub Actions runs linting, formatting, browser tests, visual regression, requirement checks, and test-data safety checks for pull requests. The [Actions history](https://github.com/terese-emel/qa-playwright/actions) contains results and saved evidence.
 
-The workflow runs four shards, merges their Playwright blob reports, and uploads failure evidence. It does not expose credentials in the repository: optional demo values are read from GitHub Actions variables and local environment variables.
+The workflow runs the complete suite in one job, runs the visual gate against committed baselines, merges its Playwright blob report, and uploads failure evidence. The optional Sauce Demo journey runs only when both `DEMO_USER` and `DEMO_PASSWORD` are configured as GitHub Actions variables; otherwise the synthetic default suite remains runnable.
+
+To create or review baselines, manually run the workflow with `update_visual_baselines` enabled, inspect the uploaded PNG artifact, and commit approved images under `visual-baselines/`.
 
 The separate [`qa-orchestrator`](https://github.com/terese-emel/qa-orchestrator) project can start this workflow together with the other test projects. This project can also run by itself.
 

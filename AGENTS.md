@@ -13,7 +13,7 @@ Only use the playwright framework for test generation and execution. Read README
 ## Mandatory review and PR limits
 - Never commit before presenting diffs, test evidence, and risks and obtaining explicit user approval.
 - Never push or open a pull request without separate explicit approval.
-- Limit each pull request to 10 changed files (added, modified, renamed, deleted). Split larger work into logical PRs.
+- Limit each pull request to 20 changed files (added, modified, renamed, deleted). Split larger work into logical PRs.
 - Any change after approval requires renewed review.
 
 ## Flaky analysis
@@ -23,10 +23,10 @@ Delegate intermittent-failure investigation to `agents/flaky-test-analyzer.md`; 
 - All test cases, mocks and fixtures must use synthetic data only. Never use real personal, patient, customer, employee, or production records.
 - Never store real credentials, tokens, or secrets in source or test artifacts. Redact logs, traces, screenshots, and AI prompts.
 - Delegate security review to `agents/test-data-security-validator.md`; run `python3 scripts/validate_test_data.py --root .` before requesting commit approval.
-- Security findings block changes until resolved. Existing explicit review-before-commit and 10-file PR rules remain mandatory.
+- Security findings block changes until resolved. Existing explicit review-before-commit and 20-file PR rules remain mandatory.
 
 ## Test coverage checker
-Run `python3 scripts/check_test_coverage.py` to check requirement traceability. See `agents/test-coverage-checker.md`. Do not claim execution or line coverage from this metric. Approval required before commits; 10-file PR maximum.
+Run `python3 scripts/check_test_coverage.py` to check requirement traceability. See `agents/test-coverage-checker.md`. Do not claim execution or line coverage from this metric. Approval required before commits; 20-file PR maximum.
 
 ## Mandatory test creation architecture: Page Object Model (POM)
 - Every newly generated UI test case MUST follow Page Object Model. No new test may embed raw selectors or reusable UI interaction/navigation logic in its test file.

@@ -15,6 +15,11 @@ on:
         options:
           - cli
           - mcp
+      update_visual_baselines:
+        description: Regenerate visual baselines and upload them for review
+        required: false
+        default: false
+        type: boolean
   pull_request:
   push:
     branches: [master]
@@ -61,20 +66,32 @@ jobs:
         env:
           ORCHESTRATION_ID: ${{ inputs.orchestration_id }}
           SHARD: ${{ matrix.shard }}
-      - name: Execute Playwright UI (shard ${{ matrix.shard }}/4)
+      - name: Execute Playwright UI
         env:
           PLAYWRIGHT_AGENT_MODE: ${{ inputs.agent_mode || 'cli' }}
-          RUN_LIVE_DEMO: "true"
+          RUN_LIVE_DEMO: ${{ vars.DEMO_USER != '' && vars.DEMO_PASSWORD != '' }}
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
-        run: npx playwright test --shard=${{ matrix.shard }}/4
+        run: npx playwright test --grep-invert "Visual regression" --shard=${{ matrix.shard }}/4
+      - name: Generate visual baselines for review
+        if: matrix.shard == 1 && inputs.update_visual_baselines == true
+        run: npx playwright test tests/visual-regression.spec.ts --update-snapshots
+      - name: Run visual regression gate
+        if: matrix.shard == 1 && inputs.update_visual_baselines != true
+        run: npx playwright test tests/visual-regression.spec.ts
+      - name: Upload visual baselines
+        if: always() && matrix.shard == 1 && inputs.update_visual_baselines == true
+        uses: actions/upload-artifact@v5
+        with:
+          name: visual-baselines-${{ github.run_id }}
+          path: visual-baselines/
+          if-no-files-found: error
       - name: Verify failure in Firefox
         if: failure()
-        continue-on-error: true
         env:
           PLAYWRIGHT_AGENT_MODE: cli
-          RUN_LIVE_DEMO: "true"
+          RUN_LIVE_DEMO: ${{ vars.DEMO_USER != '' && vars.DEMO_PASSWORD != '' }}
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
@@ -121,6 +138,13 @@ jobs:
           pattern: blob-report-shard-*-${{ github.run_id }}
           path: all-blobs
           merge-multiple: true
+      - name: Download JUnit artifacts from all shards
+        uses: actions/download-artifact@v5
+        with:
+          pattern: test-artifacts-shard-*-${{ github.run_id }}
+          path: all-test-artifacts
+      - name: Verify aggregated requirement traceability
+        run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --junit all-test-artifacts --output reports/execution-coverage-report.json
       - name: Merge blob reports into HTML
         run: |
           mkdir -p reports/html
@@ -132,3 +156,24 @@ jobs:
           name: qa-playwright-merged-${{ github.run_id }}
           path: reports/html
           if-no-files-found: warn
+
+  review-baselines:
+    needs: merge-reports
+    if: needs.merge-reports.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify reviewed visual baselines
+        run: |
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/home-chromium-linux.png
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/login-chromium-linux.png
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/home-firefox-linux.png
+          test -f visual-baselines/visual-regression.spec.ts-snapshots/login-firefox-linux.png
+      - name: Publish baselines for final review
+        uses: actions/upload-artifact@v5
+        with:
+          name: reviewed-visual-baselines-${{ github.run_id }}
+          path: visual-baselines/visual-regression.spec.ts-snapshots/
+          if-no-files-found: error

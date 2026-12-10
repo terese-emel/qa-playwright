@@ -5,7 +5,7 @@ test.describe("grocery price comparison", () => {
     await groceryComparePage.open();
   });
 
-  test("shows comparable prices for an item", async ({
+  test("TC-GROCERY-001 shows comparable prices for an item", async ({
     groceryComparePage,
   }) => {
     await groceryComparePage.itemInput.fill("Oats");
@@ -17,7 +17,7 @@ test.describe("grocery price comparison", () => {
     );
   });
 
-  test("explains what is needed when the item is missing", async ({
+  test("TC-GROCERY-002 explains what is needed when the item is missing", async ({
     groceryComparePage,
   }) => {
     await groceryComparePage.compareButton.click();
