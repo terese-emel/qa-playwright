@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -62,7 +62,7 @@ jobs:
       - name: Create normalized run context
         run: |
           mkdir -p .qa-artifacts/evidence
-          node -e 'const fs=require("fs"); fs.writeFileSync(".qa-artifacts/evidence/run-context.json", JSON.stringify({schema_version:"1.0", orchestration_id:process.env.ORCHESTRATION_ID||null, framework:"playwright", browser:"chromium", os:process.env.RUNNER_OS, commit:process.env.GITHUB_SHA, test_command:"npx playwright test", evidence_root:".qa-artifacts/evidence"}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync(".qa-artifacts/evidence/run-context.json", JSON.stringify({schema_version:"1.0", orchestration_id:process.env.ORCHESTRATION_ID||null, framework:"playwright", browser:"chromium", os:process.env.RUNNER_OS, commit:process.env.GITHUB_SHA, test_command:"npx playwright test --shard=${process.env.SHARD}/4", evidence_root:".qa-artifacts/evidence"}, null, 2)+"\\n")'
         env:
           ORCHESTRATION_ID: ${{ inputs.orchestration_id }}
           SHARD: ${{ matrix.shard }}
@@ -73,23 +73,20 @@ jobs:
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
-        run: npx playwright test --grep-invert "Visual regression"
+        run: npx playwright test --grep-invert "Visual regression" --shard=${{ matrix.shard }}/4
       - name: Generate visual baselines for review
-        if: inputs.update_visual_baselines == true
+        if: matrix.shard == 1 && inputs.update_visual_baselines == true
         run: npx playwright test tests/visual-regression.spec.ts --update-snapshots
       - name: Run visual regression gate
-        if: inputs.update_visual_baselines != true
+        if: matrix.shard == 1 && inputs.update_visual_baselines != true
         run: npx playwright test tests/visual-regression.spec.ts
       - name: Upload visual baselines
-        if: always() && inputs.update_visual_baselines == true
+        if: always() && matrix.shard == 1 && inputs.update_visual_baselines == true
         uses: actions/upload-artifact@v5
         with:
           name: visual-baselines-${{ github.run_id }}
           path: visual-baselines/
           if-no-files-found: error
-      - name: Verify executed requirement traceability
-        if: always()
-        run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --junit reports/results.xml --output .qa-artifacts/evidence/execution-coverage-report.json
       - name: Verify failure in Firefox
         if: failure()
         env:
@@ -98,7 +95,7 @@ jobs:
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
-        run: npx playwright test --project=firefox
+        run: npx playwright test --project=firefox --shard=${{ matrix.shard }}/4
       - name: Write normalized failure summary
         if: always()
         run: |
@@ -141,6 +138,13 @@ jobs:
           pattern: blob-report-shard-*-${{ github.run_id }}
           path: all-blobs
           merge-multiple: true
+      - name: Download JUnit artifacts from all shards
+        uses: actions/download-artifact@v5
+        with:
+          pattern: test-artifacts-shard-*-${{ github.run_id }}
+          path: all-test-artifacts
+      - name: Verify aggregated requirement traceability
+        run: python3 scripts/check_test_coverage.py --manifest coverage/manifest.json --junit all-test-artifacts --output reports/execution-coverage-report.json
       - name: Merge blob reports into HTML
         run: |
           mkdir -p reports/html

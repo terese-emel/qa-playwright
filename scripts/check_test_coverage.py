@@ -42,13 +42,20 @@ def check(data, junit_path=None):
     execution_issues = []
     if junit_path:
         try:
-            root = ET.parse(junit_path).getroot()
             observed = {}
-            for junit_case in root.iter("testcase"):
-                name = (junit_case.get("name") or "").strip()
-                test_id = name.split(maxsplit=1)[0] if name else ""
-                if test_id:
-                    observed[test_id] = junit_case
+            junit_files = []
+            for path in junit_path:
+                if path.is_dir():
+                    junit_files.extend(sorted(path.rglob("*.xml")))
+                elif path.is_file():
+                    junit_files.append(path)
+            for report in junit_files:
+                root = ET.parse(report).getroot()
+                for junit_case in root.iter("testcase"):
+                    name = (junit_case.get("name") or "").strip()
+                    test_id = name.split(maxsplit=1)[0] if name else ""
+                    if test_id:
+                        observed[test_id] = junit_case
             missing_execution = [case.get("id", "?") for case in cases if case.get("id", "") not in observed]
             required_ids = {case.get("id", "") for case in cases}
             unsuccessful = [
@@ -80,7 +87,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--manifest", default="coverage/manifest.json")
     p.add_argument("--output", default="coverage/report.json")
-    p.add_argument("--junit", type=Path, help="Optional JUnit report used to verify test-case execution")
+    p.add_argument("--junit", type=Path, action="append", help="Optional JUnit report or directory; repeat for multiple shards")
     args = p.parse_args()
     try:
         data = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
