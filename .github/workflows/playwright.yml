@@ -69,7 +69,7 @@ jobs:
       - name: Execute Playwright UI
         env:
           PLAYWRIGHT_AGENT_MODE: ${{ inputs.agent_mode || 'cli' }}
-          RUN_LIVE_DEMO: "true"
+          RUN_LIVE_DEMO: ${{ vars.DEMO_USER != '' && vars.DEMO_PASSWORD != '' }}
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
@@ -94,7 +94,7 @@ jobs:
         if: failure()
         env:
           PLAYWRIGHT_AGENT_MODE: cli
-          RUN_LIVE_DEMO: "true"
+          RUN_LIVE_DEMO: ${{ vars.DEMO_USER != '' && vars.DEMO_PASSWORD != '' }}
           DEMO_BASE_URL: http://127.0.0.1:3000
           DEMO_USER: ${{ vars.DEMO_USER }}
           DEMO_PASSWORD: ${{ vars.DEMO_PASSWORD }}
