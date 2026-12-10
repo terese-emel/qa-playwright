@@ -57,7 +57,7 @@ docs/                  Design notes and best practices
 
 Tests describe the user journey. Reusable page details stay in `pages/`, so a changed button or label can usually be fixed in one place.
 
-For a quick review, start with `tests/grocery-compare.spec.ts` and `pages/GroceryComparePage.ts`. Then open `tests/saucedemo.demo.spec.ts` to see the end-to-end journey and `playwright.config.ts` to see browser projects, retries, reporters, traces, and screenshots.
+For a quick review, start with `tests/grocery-compare.playwright.ts` and `pages/GroceryComparePage.ts`. Then open `tests/saucedemo.demo.spec.ts` to see the end-to-end journey and `playwright.config.ts` to see browser projects, retries, reporters, traces, and screenshots.
 
 ## Automatic checks
 

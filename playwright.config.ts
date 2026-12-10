@@ -45,10 +45,12 @@ export default defineConfig({
     },
     {
       name: "chromium",
+      testMatch: /.*\.(playwright|spec)\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "firefox",
+      testMatch: /.*\.(playwright|spec)\.ts/,
       use: { ...devices["Desktop Firefox"] },
     },
   ],
