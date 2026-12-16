@@ -78,10 +78,10 @@ jobs:
         run: npx playwright test --grep-invert "Visual regression" --shard=${{ matrix.shard }}/4
       - name: Generate visual baselines for review
         if: matrix.shard == 1 && inputs.update_visual_baselines == true
-        run: npx playwright test tests/visual-regression.spec.ts --update-snapshots
+        run: npx playwright test tests/visual-regression.playwright.ts --update-snapshots
       - name: Run visual regression gate
         if: matrix.shard == 1 && inputs.update_visual_baselines != true
-        run: npx playwright test tests/visual-regression.spec.ts
+        run: npx playwright test tests/visual-regression.playwright.ts
       - name: Upload visual baselines
         if: always() && matrix.shard == 1 && inputs.update_visual_baselines == true
         uses: actions/upload-artifact@v6
