@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures/test";
+import { expect, test } from "../../src/fixtures/test";
 
 test("TC-EXAMPLE-001 example domain loads", async ({ examplePage }) => {
   await examplePage.open();

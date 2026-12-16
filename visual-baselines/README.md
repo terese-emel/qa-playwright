@@ -13,16 +13,16 @@ npx playwright test --update-snapshots
 Re-generate only the visual regression suite:
 
 ```bash
-npx playwright test tests/visual-regression.playwright.ts --update-snapshots
+npx playwright test tests/visual/visual-regression.spec.ts --update-snapshots
 ```
 
 ## CI behaviour
 
-The `playwright.yml` workflow runs Playwright on GitHub's Ubuntu runner so that
-snapshots are created and compared in a consistent, headless environment. Use
-the manual `update_visual_baselines` input to generate an artifact for review.
+The `visual-regression.yml` workflow runs Playwright inside the official
+`mcr.microsoft.com/playwright` Docker image so that snapshots are created and
+compared in a consistent, headless environment regardless of the developer's OS.
 
 Baseline images committed to this directory are the source of truth. If a CI run
-fails because a visual diff exceeds the configured threshold, trigger the
-workflow with `update_visual_baselines` enabled, review the uploaded artifact,
-and commit the approved baseline changes.
+fails because a visual diff exceeds the configured threshold, run the update
+command above locally (or trigger the workflow with `--update-snapshots`),
+review the diff, and commit the new baselines.

@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures/test";
+import { expect, test } from "../../src/fixtures/test";
 
 test.describe("grocery price comparison", () => {
   test.beforeEach(async ({ groceryComparePage }) => {

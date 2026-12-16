@@ -8,7 +8,7 @@
  *
  * Usage in a test:
  *
- *   import { HealthSchema, validate } from "../contracts";
+ *   import { HealthSchema, validate } from "../lib/contracts";
  *   const body = await response.json();
  *   const health = validate(HealthSchema, body); // throws ZodError on mismatch
  */

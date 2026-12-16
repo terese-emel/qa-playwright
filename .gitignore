@@ -1,4 +1,6 @@
 node_modules/
+playwright/.auth/*.json
+test-results/
 .qa-artifacts/
 reports/
 config/ci.generated.json

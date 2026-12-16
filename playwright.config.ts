@@ -6,7 +6,7 @@ const agentMode = process.env.PLAYWRIGHT_AGENT_MODE ?? "cli";
 
 export default defineConfig({
   testDir: "./tests",
-  outputDir: ".qa-artifacts",
+  outputDir: "test-results",
   snapshotDir: "./visual-baselines",
   expect: {
     toHaveScreenshot: {
