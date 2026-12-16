@@ -24,11 +24,7 @@ export default [
     },
   },
   {
-    files: [
-      "tests/**/*.{js,mjs,ts}",
-      "fixtures/**/*.{js,mjs,ts}",
-      "pages/**/*.{js,mjs,ts}",
-    ],
+    files: ["tests/**/*.{js,mjs,ts}", "src/**/*.{js,mjs,ts}"],
     plugins: { playwright },
     rules: {
       "playwright/no-wait-for-timeout": "error",

@@ -46,16 +46,26 @@ This is a foundation project, not a complete production test suite. More checks 
 ## How the code is organized
 
 ```text
-pages/                 Reusable page descriptions and locators
-fixtures/              Shared test setup
-tests/                 User journeys and checks
-config/                Test conventions and requirement links
-scripts/               Safety and coverage checks
-docs/                  Design notes and best practices
-.github/workflows/     Automatic checks run by GitHub
+src/pages/             Page objects and locators
+src/components/        Reusable UI component objects
+src/fixtures/           Shared browser and API setup
+src/helpers/            Focused reusable helper functions
+src/lib/                Core libraries and contracts
+src/utils/              Constants, types, and generic utilities
+data/                   Synthetic test data and payloads
+tests/e2e/              End-to-end browser journeys
+tests/api/              API checks
+tests/visual/           Visual regression checks
+tests/smoke/            Fast smoke checks and setup
+playwright/.auth/       Local session storage (ignored)
+test-results/           Playwright artifacts (generated)
+reports/                HTML and JUnit reports (generated)
+config/                 Test conventions and requirement links
+scripts/                Safety and coverage checks
+docs/                   Design notes and best practices
 ```
 
-Tests describe the user journey. Reusable page details stay in `pages/`, so a changed button or label can usually be fixed in one place.
+Tests describe the user journey. Reusable page details stay in `src/pages/`, so a changed button or label can usually be fixed in one place.
 
 For a quick review, start with `tests/grocery-compare.playwright.ts` and `pages/GroceryComparePage.ts`. Then open `tests/saucedemo.demo.playwright.ts` to see the end-to-end journey and `playwright.config.ts` to see browser projects, retries, reporters, traces, and screenshots.
 

@@ -4,7 +4,7 @@ import * as path from "path";
 
 // storageState files are written here and referenced by test projects.
 // Each role gets its own file so projects can run in parallel with the right session.
-export const AUTH_DIR = path.join(".qa-artifacts", "auth");
+export const AUTH_DIR = path.join("playwright", ".auth");
 export const STANDARD_USER_FILE = path.join(AUTH_DIR, "standard-user.json");
 
 setup.beforeAll(() => {

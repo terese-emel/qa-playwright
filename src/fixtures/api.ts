@@ -1,5 +1,5 @@
 import { test as base, type APIRequestContext } from "@playwright/test";
-import { validate } from "../contracts";
+import { validate } from "../lib/contracts";
 export { validate };
 
 type ApiFixtures = {

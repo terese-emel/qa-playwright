@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures/test";
+import { expect, test } from "../../src/fixtures/test";
 
 const runLiveDemo = process.env.RUN_LIVE_DEMO === "true";
 const username = process.env.DEMO_USER;
