@@ -78,10 +78,10 @@ jobs:
         run: npx playwright test --grep-invert "Visual regression" --shard=${{ matrix.shard }}/4
       - name: Generate visual baselines for review
         if: matrix.shard == 1 && inputs.update_visual_baselines == true
-        run: npx playwright test tests/visual/visual-regression.spec.ts --update-snapshots
+        run: npx playwright test tests/visual-regression.playwright.ts --update-snapshots
       - name: Run visual regression gate
         if: matrix.shard == 1 && inputs.update_visual_baselines != true
-        run: npx playwright test tests/visual/visual-regression.spec.ts
+        run: npx playwright test tests/visual-regression.playwright.ts
       - name: Upload visual baselines
         if: always() && matrix.shard == 1 && inputs.update_visual_baselines == true
         uses: actions/upload-artifact@v6
@@ -169,13 +169,13 @@ jobs:
       - uses: actions/checkout@v5
       - name: Verify reviewed visual baselines
         run: |
-          test -f visual-baselines/visual-regression.spec.ts-snapshots/home-chromium-linux.png
-          test -f visual-baselines/visual-regression.spec.ts-snapshots/login-chromium-linux.png
-          test -f visual-baselines/visual-regression.spec.ts-snapshots/home-firefox-linux.png
-          test -f visual-baselines/visual-regression.spec.ts-snapshots/login-firefox-linux.png
+          test -f visual-baselines/visual-regression.playwright.ts-snapshots/home-chromium-linux.png
+          test -f visual-baselines/visual-regression.playwright.ts-snapshots/login-chromium-linux.png
+          test -f visual-baselines/visual-regression.playwright.ts-snapshots/home-firefox-linux.png
+          test -f visual-baselines/visual-regression.playwright.ts-snapshots/login-firefox-linux.png
       - name: Publish baselines for final review
         uses: actions/upload-artifact@v6
         with:
           name: reviewed-visual-baselines-${{ github.run_id }}
-          path: visual-baselines/visual-regression.spec.ts-snapshots/
+          path: visual-baselines/visual-regression.playwright.ts-snapshots/
           if-no-files-found: error
